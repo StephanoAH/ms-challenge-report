@@ -1,0 +1,5 @@
+# Development profile: enables reactive MongoDB collection & index migrations on startup.
+app:
+  mongo:
+    migrations:
+      enabled: true
