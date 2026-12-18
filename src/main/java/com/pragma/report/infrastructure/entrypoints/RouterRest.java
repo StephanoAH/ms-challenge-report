@@ -3,7 +3,10 @@ package com.pragma.report.infrastructure.entrypoints;
 import com.pragma.report.infrastructure.entrypoints.dto.BootcampReportDTO;
 import com.pragma.report.infrastructure.entrypoints.handler.BootcampReportHandlerImpl;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -41,9 +44,19 @@ public class RouterRest {
                     beanMethod = "createBootcampReport",
                     operation = @Operation(
                             operationId = "createBootcampReport",
-                            summary = "Registrar reporte de bootcamp (HU 8)",
+                            summary = "Registrar reporte de bootcamp (HU 8 - solo ADMIN)",
+                            description = "Registra o actualiza el documento de reporte en MongoDB. Los campos `capabilitiesCount`, `technologiesCount`, `enrolledPersonsCount` y `enrolledPersons` son opcionales (solo ADMIN).",
                             tags = {"Reportes"},
-                            requestBody = @RequestBody(required = true, content = @Content(schema = @Schema(implementation = BootcampReportDTO.class))),
+                            requestBody = @RequestBody(
+                                    required = true,
+                                    content = @Content(
+                                            schema = @Schema(implementation = BootcampReportDTO.class),
+                                            examples = @ExampleObject(
+                                                    name = "Reporte completo (solo ADMIN)",
+                                                    value = "{\"bootcampId\":1,\"name\":\"Bootcamp Java Reactivo\",\"description\":\"Formación intensiva en WebFlux\",\"launchDate\":\"2026-06-01\",\"duration\":12,\"capabilitiesCount\":1,\"technologiesCount\":3,\"enrolledPersonsCount\":0,\"capabilities\":[{\"id\":1,\"name\":\"Backend Java\",\"description\":\"Microservicios reactivos\",\"technologies\":[{\"id\":1,\"name\":\"Java\"},{\"id\":2,\"name\":\"Spring WebFlux\"},{\"id\":3,\"name\":\"R2DBC\"}]}],\"enrolledPersons\":[]}"
+                                            )
+                                    )
+                            ),
                             responses = {
                                     @ApiResponse(responseCode = "202", description = "Reporte de bootcamp registrado exitosamente")
                             }
@@ -74,8 +87,20 @@ public class RouterRest {
                     beanMethod = "addEnrolledPerson",
                     operation = @Operation(
                             operationId = "addEnrolledPerson",
-                            summary = "Actualizar inscritos en reporte de bootcamp (soporte HU 7 / HU 9)",
+                            summary = "Actualizar inscritos en reporte de bootcamp (soporte HU 7 / HU 9 - solo ADMIN)",
                             tags = {"Reportes"},
+                            parameters = {
+                                    @Parameter(in = ParameterIn.PATH, name = "bootcampId", required = true, description = "ID del bootcamp en el reporte", example = "1")
+                            },
+                            requestBody = @RequestBody(
+                                    required = true,
+                                    content = @Content(
+                                            examples = @ExampleObject(
+                                                    name = "Agregar persona inscrita (solo ADMIN)",
+                                                    value = "{\"id\":2,\"name\":\"juan.perez\",\"email\":\"juan.perez@pragma.com\"}"
+                                            )
+                                    )
+                            ),
                             responses = {
                                     @ApiResponse(responseCode = "200", description = "Reporte actualizado exitosamente")
                             }
