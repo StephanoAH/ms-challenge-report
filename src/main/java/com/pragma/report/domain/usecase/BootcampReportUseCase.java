@@ -34,7 +34,7 @@ public class BootcampReportUseCase implements BootcampReportServicePort {
         int capCount = report.capabilitiesCount() != null ? report.capabilitiesCount() : caps.size();
         int techCount = report.technologiesCount() != null
                 ? report.technologiesCount()
-                : caps.stream().mapToInt(c -> c.technologies() == null ? 0 : c.technologies().size()).sum();
+                : caps.stream().mapToInt(capability -> capability.technologies() == null ? 0 : capability.technologies().size()).sum();
         int enrolledCount = report.enrolledPersonsCount() != null ? report.enrolledPersonsCount() : persons.size();
         Instant now = Instant.now();
 
@@ -88,7 +88,7 @@ public class BootcampReportUseCase implements BootcampReportServicePort {
                     List<EnrolledPersonReport> updatedList = new ArrayList<>(
                             existing.enrolledPersons() != null ? existing.enrolledPersons() : Collections.emptyList()
                     );
-                    boolean alreadyExists = updatedList.stream().anyMatch(p -> person.id().equals(p.id()));
+                    boolean alreadyExists = updatedList.stream().anyMatch(enrolledPerson -> person.id().equals(enrolledPerson.id()));
                     if (!alreadyExists) {
                         updatedList.add(person);
                     }

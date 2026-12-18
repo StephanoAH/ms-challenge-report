@@ -40,7 +40,7 @@ public class MongoSchemaMigrationConfig {
     public ApplicationRunner mongoMigrationRunner(ReactiveMongoTemplate mongoTemplate) {
         return args -> applyV1Hu8Migration(mongoTemplate)
                 .then(applyV2Hu9Migration(mongoTemplate))
-                .doOnSuccess(v -> log.info("Migraciones de MongoDB verificadas correctamente"))
+                .doOnSuccess(ignored -> log.info("Migraciones de MongoDB verificadas correctamente"))
                 .doOnError(ex -> log.error("Error al aplicar las migraciones de MongoDB", ex))
                 .subscribe();
     }
